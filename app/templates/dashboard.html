@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h2>AI Ingestion Workbench</h2>
+<div class="grid">
+<section class="card"><h3>Upload training/log files</h3><form action="/web/upload" method="post" enctype="multipart/form-data"><input name="client_id" value="web-ui"><input type="file" name="file" required><button>Upload</button></form></section>
+<section class="card"><h3>Status</h3><p><b>{{files|length}}</b> files loaded</p><p><b>{{runs|length}}</b> recent agent runs</p><p><b>{{commits|length}}</b> commits visible</p></section>
+<section class="card"><h3>CPU Safe Mode</h3><p>Designed for Intel i5-6500: small model, 4 threads, no CUDA, low memory.</p></section>
+</div>
+<h3>Latest files</h3><table><tr><th>File</th><th>Kind</th><th>Actions</th></tr>{% for f in files[:12] %}<tr><td>{{f.path}}</td><td>{{f.kind}}</td><td><a class="btn" href="/review?path={{f.path}}">Review/Edit</a><form action="/improve" method="post" class="inline"><input type="hidden" name="path" value="{{f.path}}"><button>AI Improve</button></form><form action="/agents/run" method="post" class="inline"><input type="hidden" name="path" value="{{f.path}}"><button>Run Agent Talk</button></form></td></tr>{% endfor %}</table>
+{% endblock %}

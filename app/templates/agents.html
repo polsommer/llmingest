@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h2>Agent Talk</h2>
+<section class="card"><h3>Run multi-agent improvement</h3><p>The agents will discuss the uploaded data, then produce one final review plan.</p><form action="/agents/run" method="post"><select name="path">{% for f in files %}<option value="{{f.path}}">{{f.path}}</option>{% endfor %}</select><button>Start Agent Team</button></form></section>
+<h3>Agent team</h3><div class="grid">{% for a in agents %}<div class="card agent-card"><b>{{a.display}}</b><p>{{a.role}}</p><small>{{a.focus}}</small></div>{% endfor %}</div>
+<h3>Runs</h3><table><tr><th>Run</th><th>Source</th><th>Status</th><th>Open</th></tr>{% for r in runs %}<tr><td>{{r.run_id}}</td><td>{{r.source}}</td><td>{{r.status}}</td><td><a class="btn" href="/agents/{{r.run_id}}">Watch Talk</a></td></tr>{% endfor %}</table>
+{% endblock %}

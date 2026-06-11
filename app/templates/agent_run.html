@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h2>Agent Talk: {{run.run_id}}</h2>
+<p><b>Source:</b> {{run.source}} · <b>Status:</b> {{run.status}}</p>
+<div class="split">
+<section class="card"><h3>Live conversation</h3><div id="chat" class="chatlog">{% for m in run.transcript %}<div class="bubble {{m.kind}}"><b>{{m.agent}}</b><p>{{m.message}}</p></div>{% endfor %}</div></section>
+<section class="card"><h3>Final merged plan</h3><pre>{{run.final}}</pre><form action="/commits/create" method="post"><input name="message" value="Agent review {{run.run_id}}"><textarea name="files" placeholder="Optional improved files to commit"></textarea><button>Create Commit Snapshot</button></form></section>
+</div>
+<h3>Full agent outputs</h3>{% for a in run.agents %}<section class="card"><h4>{{a.display or a.agent}}</h4><pre>{{a.content}}</pre></section>{% endfor %}
+<script>
+const runId = "{{run.run_id}}";
+async function refreshAgentTalk(){
+  try{
+    const res = await fetch(`/api/agents/${runId}`);
+    if(!res.ok) return;
+    const data = await res.json();
+    const chat = document.getElementById('chat');
+    chat.innerHTML = (data.transcript || []).map(m => `<div class="bubble ${m.kind}"><b>${m.agent}</b><p>${String(m.message).replace(/[&<>]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]))}</p></div>`).join('');
+  }catch(e){}
+}
+setInterval(refreshAgentTalk, 3000);
+</script>
+{% endblock %}
